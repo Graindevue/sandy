@@ -91,11 +91,15 @@ Copy [.github/workflow-templates/sandy-review.yml](../../.github/workflow-templa
 into the caller as `.github/workflows/sandy-review.yml`, and merge its PR.
 The default branch supplies both the workflow and any trusted Product config.
 
-To move an existing caller to a new default model, advance `SANDY_REF` first,
-then set `SANDY_MODEL` or copy the template again. The caller passes its own
-model, so a new `SANDY_REF` alone keeps the old one. In the opposite order, the
-older action can install a Codex version that rejects the new model with
-`model_not_found`.
+To move an existing caller to a new default model, advance `SANDY_REF` first.
+In the opposite order, the older action can install a Codex version that rejects
+the new model with `model_not_found`. Then change the model where the caller
+sets it, because a new `SANDY_REF` alone keeps the old one:
+
+- With `SANDY_CONFIG_PATH`, edit the models in that trusted Product config.
+- With a non-empty `SANDY_MODEL`, update or delete the variable. It takes
+  precedence over the template's fallback.
+- Otherwise, copy the template again.
 
 The review job grants `id-token: write` to authenticate to Convex with GitHub's
 short-lived job identity. Configure the three deployment trust values in
@@ -326,8 +330,10 @@ successful Sandy Check Run when the full suite is deferred to CI and states that
 in the verdict; it receives a neutral one when the suite is unavailable, failed,
 or skipped. Focused reviewer tests do not imply that the whole suite passed.
 The review can still complete with static analysis. If any selected Agent
-failed, or reported that it did not review the diff, the summary opens with "Review incomplete", names the failed Agents,
-and leaves the confidence score unscored.
+failed, the summary opens with "Review incomplete", names the failed Agents, and
+leaves the confidence score unscored. An Agent that reports it did not review
+the diff, and returns no findings, counts as failed. Sandy relies on that
+report: it cannot detect a declined review that the Agent does not declare.
 
 If the run fails before Sandy posts its summary (warm-up, install, auth, or an
 error inside the review step), the action posts a short PR comment naming the

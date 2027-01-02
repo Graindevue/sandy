@@ -40,6 +40,8 @@ export async function runManagedRuntimeProbe(
   const auth = join(root, 'auth');
   const seed = join(root, 'seed');
   const keys = ['logic', 'security', 'framework'];
+  // Security stays on another model, so one runtime must serve both.
+  const models = ['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.3-astra'];
   const pending = [];
   const responded = new Set();
   let clones;
@@ -109,6 +111,7 @@ export async function runManagedRuntimeProbe(
         JSON.stringify(body.input).includes(`NATIVE_PROBE_${key}`),
       );
       assert.ok(index >= 0, 'Unexpected native probe persona');
+      assert.equal(body.model, models[index], 'Each agent must request its own model');
       if (workspaceRouting)
         assert.equal(
           body.service_tier,
@@ -451,7 +454,7 @@ assert.equal(fs.readFileSync('linked-source.cjs','utf8'),'exports.value=3;\\n');
           key: keys[index],
           name: keys[index],
           vendor: 'codex',
-          model: 'gpt-6.3-astra',
+          model: models[index],
           effort: 'high',
           fastMode: index === 0,
           completionSignal: '</findings>',
