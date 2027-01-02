@@ -219,7 +219,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',async 
   const turnId='turn-'+params.threadId;reply({turn:{id:turnId}});
   if(JSON.stringify(params.input).includes('NATIVE_PROBE_')){
    const config=fs.readFileSync(path.join(process.env.CODEX_HOME,'config.toml'),'utf8');const base=/base_url="([^"]+)"/.exec(config)[1];
-   const response=await fetch(base+'/responses',{method:'POST',body:JSON.stringify({input:params.input})});const events=(await response.text()).split('\\n').filter(line=>line.startsWith('data: ')).map(line=>JSON.parse(line.slice(6)));
+   const response=await fetch(base+'/responses',{method:'POST',body:JSON.stringify({model:params.model,input:params.input})});const events=(await response.text()).split('\\n').filter(line=>line.startsWith('data: ')).map(line=>JSON.parse(line.slice(6)));
    const usage=events.find(e=>e.type==='response.completed').response.usage;const text=events.find(e=>e.type==='response.output_item.done').item.content[0].text;
    const total={inputTokens:usage.input_tokens,cachedInputTokens:usage.input_tokens_details.cached_tokens,cacheWriteInputTokens:0,outputTokens:usage.output_tokens};
    send({method:'thread/tokenUsage/updated',params:{threadId:params.threadId,turnId,tokenUsage:{total,last:total}}});
