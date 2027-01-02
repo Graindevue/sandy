@@ -13,4 +13,17 @@ minimumReleaseAge: 10080
 overrides:
   "esbuild@0.28.0": "0.28.1"
   "undici@>=6.5.0 <6.29.1": "6.29.1"
-  "vite@>=8.0.0 <8.1.6": "8.1.6"
+  "vite@>=8.0.0 <8.1.7": "8.1.7"
+  "ws@>=8.0.0 <8.23.4": "8.23.4"
+  "fast-xml-parser@<5.12.1": "5.12.1"
+  "semver@>=7.0.0 <7.8.6": "7.8.6"
+
+# No compatible patch exists: @actions/glob has no fixed release, and it calls
+# Minimatch#matchOne(), which minimatch 11 removed. All three need an untrusted
+# pattern; Sandy only passes @actions/cache the download directory it creates.
+# Remove these once @actions/cache resolves patched versions.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-2gwh-2hvc-7qgh # @actions/glob globEscape ReDoS
+    - GHSA-g3hv-75wg-m249 # minimatch globparts amplification
+    - GHSA-c859-jr93-m5j4 # minimatch.escape() output

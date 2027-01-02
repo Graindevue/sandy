@@ -133,9 +133,12 @@ jobs:
           # The runner image ships services such as php-fpm. When this install upgrades
           # a shared library they use, needrestart restarts them and can hang ~90s.
           sudo NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l apt-get install --yes bubblewrap apparmor-profiles
-          sudo install -m 0644 \
-            /usr/share/apparmor/extra-profiles/bwrap-userns-restrict \
-            /etc/apparmor.d/bwrap-userns-restrict
+          # Ubuntu 26.04 ships this profile in place; 24.04 only ships it as an extra.
+          if [ ! -f /etc/apparmor.d/bwrap-userns-restrict ]; then
+            sudo install -m 0644 \
+              /usr/share/apparmor/extra-profiles/bwrap-userns-restrict \
+              /etc/apparmor.d/bwrap-userns-restrict
+          fi
           sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
 
       # Uses a local mock provider, temporary canaries and a clean child env.
