@@ -406,9 +406,6 @@ async function permissionConfig(
     Object.assign(filesystem, {
       ':minimal': 'read',
       '/opt': 'read',
-      glob_scan_max_depth: 2,
-      '/proc/*/environ': 'deny',
-      '/proc/*/mem': 'deny',
     });
     filesystem[await realpath('/etc/resolv.conf')] = 'read';
     for (const path of [

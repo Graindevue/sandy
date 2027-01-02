@@ -126,6 +126,13 @@ and adjudicated finding-quality gates. The
 [rollout report](../benchmarks/review-speed.md) records evidence and blockers.
 Changing prompts, models or coverage is not part of this comparison.
 
+Linux profiles carry no rules for `/proc`. They used to deny `/proc/*/environ`
+and `/proc/*/mem`, but Codex mounts a fresh `/proc` over such rules, so they never
+took effect. Codex 0.180.0 refuses to start with them. Host processes stay hidden
+because Codex gives each command its own process namespace. Required Linux checks
+put a canary in a host process's environment and verify that no environment
+readable inside the sandbox contains it.
+
 ### Amendment: overlay Agent workspaces
 
 Copying the prepared seed scales with the installation size and runs once per

@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import {
   chmod,
   mkdir,
@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { promisify } from 'node:util';
 import type { AgentDefinition } from '@sandy/shared-types';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { CodexExecRunner, type RunAgentInput } from './codex-exec-runner.js';
 import { readPackageJson } from './dependency-install.js';
 
@@ -1024,6 +1024,14 @@ describe('CodexExecRunner through ReviewAgentRunner.installDependencies', () => 
       await writeFile(join(f.codexHome, 'auth.json'), '{"dummy":"probe-login"}');
       await mkdir(sandboxHome);
       await writeFile(join(sandboxHome, 'config.toml'), '');
+      const hostProcess = spawn('sleep', ['120'], {
+        env: { PATH: process.env.PATH, SANDY_HOST_CANARY: 'host-process-canary' },
+        stdio: 'ignore',
+      });
+      onTestFinished(() => void hostProcess.kill('SIGKILL'));
+      expect(await readFile(`/proc/${hostProcess.pid}/environ`, 'utf8')).toContain(
+        'host-process-canary',
+      );
       const manifest = JSON.stringify({
         name: 'sandy-native-sandbox-probe',
         version: '1.0.0',
@@ -1052,8 +1060,15 @@ describe('CodexExecRunner through ReviewAgentRunner.installDependencies', () => 
          import { execFileSync } from 'node:child_process';
          import { lookup } from 'node:dns/promises';
          import { dirname, join } from 'node:path';
-         for (const path of ${JSON.stringify([join(f.codexHome, 'auth.json'), keyPath, `/proc/${process.pid}/environ`, `/proc/${process.pid}/mem`])}) {
+         for (const path of ${JSON.stringify([join(f.codexHome, 'auth.json'), keyPath, `/proc/${process.pid}/environ`, `/proc/${process.pid}/mem`, `/proc/${hostProcess.pid}/environ`])}) {
            assert.throws(() => fs.openSync(path, 'r'), 'Credential path readable: ' + path);
+         }
+         const visible = fs.readdirSync('/proc').filter((name) => /^[0-9]+$/.test(name));
+         assert.ok(visible.includes(String(process.pid)), 'The sandbox must see its own processes');
+         for (const pid of visible) {
+           let environment = '';
+           try { environment = fs.readFileSync('/proc/' + pid + '/environ', 'utf8'); } catch {}
+           assert.doesNotMatch(environment, /host-process-canary|dummy-probe-|oidc-fixture/, 'Host environment readable: ' + pid);
          }
          assert.throws(() => fs.writeFileSync(${JSON.stringify(join(sandboxHome, 'config.toml'))}, 'malicious override'));
          assert.equal(process.env.GH_TOKEN, undefined);
@@ -1203,12 +1218,12 @@ describe('CodexExecRunner through ReviewAgentRunner.installDependencies', () => 
     26 * 60 * 1000,
   );
 
-  it('keeps Linux process credential denials within their two-level procfs scan', async () => {
+  it('leaves /proc to Codex, which refuses to start with denials under it', async () => {
     const f = await fixture(`
       const args = process.argv.slice(2);
       const profile = args.find(value => value.startsWith('permissions.sandy='));
-      if (!profile?.includes('"/proc/*/environ"="deny"') || !profile.includes('"/proc/*/mem"="deny"')) throw new Error('Missing process credential denials');
-      if (!profile.includes('glob_scan_max_depth=2')) throw new Error('Recursive procfs scan reaches inaccessible fd and namespace directories');
+      if (!profile?.includes('":minimal"="read"')) throw new Error('Expected the scoped Linux profile');
+      if (profile.includes('/proc')) throw new Error('Codex refuses profile rules under /proc');
       process.stdout.write('dependencies ready');
     `);
     await writeFile(join(f.input.worktreePath, 'package.json'), '{}');

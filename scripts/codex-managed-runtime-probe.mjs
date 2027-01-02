@@ -533,7 +533,8 @@ assert.equal(fs.readFileSync('linked-source.cjs','utf8'),'exports.value=3;\\n');
     } finally {
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
-      if (stopped) await rm(root, { recursive: true, force: true });
+      if (stopped)
+        await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }
 }
@@ -660,7 +661,8 @@ process.exit(result.status??1);
     } finally {
       authority.closeAllConnections();
       await new Promise((resolve) => authority.close(resolve));
-      if (stopped) await rm(root, { recursive: true, force: true });
+      if (stopped)
+        await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }
 }
