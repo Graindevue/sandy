@@ -253,7 +253,8 @@ describe('runLocalReview', () => {
       expect(invocation.files.sort()).toEqual(['src', 'src/math.ts']);
       expect(invocation.codexHome).toBe(join(f.cliHome, 'codex'));
       expect(invocation.home).not.toBe(join(f.root, 'user'));
-      expect(invocation.args.slice(0, 4)).toEqual(['exec', '--json', '--model', 'gpt-6.3-astra']);
+      const model = invocation.agent === 'security' ? 'gpt-6.2-sol' : 'gpt-6.3-astra';
+      expect(invocation.args.slice(0, 4)).toEqual(['exec', '--json', '--model', model]);
       expect(invocation.args.some((arg) => arg.includes(checkoutDenial))).toBe(true);
       expect(invocation.prompt).toContain(
         'Review local branch feature/sum before it is opened as a pull request.',

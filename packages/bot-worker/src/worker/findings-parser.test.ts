@@ -248,6 +248,35 @@ describe('parseFindingsPayload', () => {
     });
   });
 
+  it('rejects empty findings from an Agent that says it did not review', () => {
+    expect(() =>
+      parseFindingsPayload(`<findings>{
+        "reviewed": false,
+        "summary": "I cannot perform this review.",
+        "crossRepoSearch": { "status": "skipped", "trigger": "none", "rationale": "Not searched." },
+        "findings": []
+      }</findings>`),
+    ).toThrow('Agent did not review the diff: I cannot perform this review.');
+  });
+
+  it('keeps findings even when the Agent marks the review as not done', () => {
+    const payload = parseFindingsPayload(`<findings>{
+      "reviewed": false,
+      "crossRepoSearch": { "status": "skipped", "trigger": "none", "rationale": "Not searched." },
+      "findings": [{
+        "severity": "P1",
+        "confidence": 4,
+        "agentKey": "logic",
+        "anchor": { "repo": "acme/widget", "path": "src/a.ts", "lineStart": 1, "lineEnd": 1 },
+        "summary": "Wrong key.",
+        "evidence": "The lookup ignores the tenant.",
+        "category": "logic"
+      }]
+    }</findings>`);
+
+    expect(payload.findings).toHaveLength(1);
+  });
+
   it('rejects output with no findings tag', () => {
     expect(() => parseFindingsPayload('no structured output')).toThrow(/<findings>/);
   });

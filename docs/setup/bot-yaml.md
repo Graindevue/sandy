@@ -30,7 +30,7 @@ products:
           effort: xhigh
         security:
           vendor: codex
-          model: gpt-6.3-astra
+          model: gpt-6.2-sol
           effort: xhigh
         convex:
           vendor: codex
@@ -51,14 +51,16 @@ standalone `@sandy`. It does not restrict those requests.
 
 Keys are filenames without `.md` in `agents/` and `.config/agents/`.
 The current generated Actions configuration uses `logic`, `security`, and
-conditional `convex`, all on `gpt-6.3-astra` with `xhigh` effort. The Convex persona
+conditional `convex`, all with `xhigh` effort: `security` on `gpt-6.2-sol`, the
+others on `gpt-6.3-astra`. Astra's cyber safeguards make it decline security
+reviews, so keep `security` on a model that performs them. The Convex persona
 runs only when the reviewed diff touches a `convex/` directory. After dependency
 installation, reviewers run focused tests for concrete Findings; the full suite
 is deferred to CI by default. The action's optional `test-mode: suite` runs the
 root test script once with a bounded timeout and includes its result in reviewer
 context. A separate coverage persona is not part of the generated selection.
 Next.js, style, and other optional shipped personas
-use the same model and effort when explicitly selected.
+use `gpt-6.3-astra` with `xhigh` effort when explicitly selected.
 
 List form chooses an exact set:
 
@@ -73,7 +75,7 @@ agents:
   enable: [logic, security]
   overrides:
     logic: { vendor: codex, model: gpt-6.3-astra, effort: xhigh }
-    security: { vendor: codex, model: gpt-6.3-astra, effort: xhigh }
+    security: { vendor: codex, model: gpt-6.2-sol, effort: xhigh }
 ```
 
 Without an exact set, Sandy considers each persona's `defaultEnabled` value:
@@ -91,7 +93,7 @@ An override replaces `vendor`, `model`, and optional `effort` together. Both
 vendor and model are required. Sandy accepts Codex effort values `low`, `medium`,
 `high`, `xhigh`, and `max`; the selected model and account must support the
 chosen level. Omission uses the CLI default even when the persona defines effort.
-The shipped `gpt-6.3-astra` personas retain `xhigh`; `max` is opt-in for comparisons
+The shipped personas retain `xhigh`; `max` is opt-in for comparisons
 on representative reviews. See the [agent guidance audit](../research/2026-10-09-agent-guidance-audit.md)
 for official model/CLI compatibility sources and evaluation recommendations.
 

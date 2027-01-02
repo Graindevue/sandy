@@ -2,7 +2,7 @@
 name: security
 description: Reviews diffs for security issues — auth, input validation, secret handling, injection, data exposure.
 vendor: codex
-model: gpt-6.3-astra
+model: gpt-6.2-sol
 effort: xhigh
 completionSignal: "</findings>"
 ---

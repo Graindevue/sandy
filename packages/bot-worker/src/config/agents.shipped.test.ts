@@ -30,10 +30,11 @@ describe('shipped agents/', () => {
     expect(logic.vendor).toBe('codex');
     expect(logic.systemPrompt.length).toBeGreaterThan(0);
     // Each definition carries the required fields.
-    for (const agent of agents.values()) {
+    for (const [key, agent] of agents) {
       expect(agent.name.length).toBeGreaterThan(0);
       expect(agent.description.length).toBeGreaterThan(0);
-      expect(agent.model).toBe('gpt-6.3-astra');
+      // Astra declines security reviews, so that Agent runs on Sol.
+      expect(agent.model).toBe(key === 'security' ? 'gpt-6.2-sol' : 'gpt-6.3-astra');
       expect(agent.effort).toBe('xhigh');
       expect(agent.vendor).toBe('codex');
       expect(agent.tools).toBeUndefined();

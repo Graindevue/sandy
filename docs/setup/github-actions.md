@@ -91,6 +91,12 @@ Copy [.github/workflow-templates/sandy-review.yml](../../.github/workflow-templa
 into the caller as `.github/workflows/sandy-review.yml`, and merge its PR.
 The default branch supplies both the workflow and any trusted Product config.
 
+To move an existing caller to a new default model, advance `SANDY_REF` first,
+then set `SANDY_MODEL` or copy the template again. The caller passes its own
+model, so a new `SANDY_REF` alone keeps the old one. In the opposite order, the
+older action can install a Codex version that rejects the new model with
+`model_not_found`.
+
 The review job grants `id-token: write` to authenticate to Convex with GitHub's
 short-lived job identity. Configure the three deployment trust values in
 [convex.md](./convex.md) for this immutable repository ID, workflow ref, and signed environment claim.
@@ -259,7 +265,9 @@ live authentication rotation, finding recall or production latency.
 
 Without `SANDY_CONFIG_PATH`, the action creates one Product for the caller Repo
 and selects `logic` and `security`, adding `convex` only for Convex changes.
-All three use `gpt-6.3-astra` with `xhigh` effort by default. When dependency
+`logic` and `convex` use `gpt-6.3-astra` and `security` uses `gpt-6.2-sol`, all
+with `xhigh` effort by default. Security has its own setting because Astra
+declines security reviews. When dependency
 installation succeeds, reviewers can run focused tests for concrete Findings.
 Sandy leaves the full repository suite to CI by default, rather than blocking
 every review on recursive builds and unrelated tests. The summary explicitly
@@ -269,7 +277,8 @@ reports this deferral. Optional repository variables:
 |----------|---------|
 | `SANDY_PRODUCT_SLUG` | Stable Product identity; defaults to repository name. |
 | `SANDY_PRODUCT_NAME` | Product display name. |
-| `SANDY_MODEL` | Codex model for generated config; default `gpt-6.3-astra`. Effort is `xhigh` for all selected reviewers. |
+| `SANDY_MODEL` | Codex model for the generated `logic` and `convex` config; default `gpt-6.3-astra`. Effort is `xhigh` for all selected reviewers. |
+| `SANDY_SECURITY_MODEL` | Codex model for the generated `security` config; default `gpt-6.2-sol`. |
 | `SANDY_CONFIG_PATH` | Trusted `bot.yaml` path relative to `GITHUB_WORKSPACE`. |
 | `SANDY_TEST_MODE` | `targeted` (default) leaves full-suite execution to CI; `suite` runs the root test script once before reviewers. |
 | `SANDY_TEST_TIMEOUT_SECONDS` | Full-suite budget in `suite` mode: 1–600 seconds, default 120. |
@@ -317,7 +326,7 @@ successful Sandy Check Run when the full suite is deferred to CI and states that
 in the verdict; it receives a neutral one when the suite is unavailable, failed,
 or skipped. Focused reviewer tests do not imply that the whole suite passed.
 The review can still complete with static analysis. If any selected Agent
-failed, the summary opens with "Review incomplete", names the failed Agents,
+failed, or reported that it did not review the diff, the summary opens with "Review incomplete", names the failed Agents,
 and leaves the confidence score unscored.
 
 If the run fails before Sandy posts its summary (warm-up, install, auth, or an

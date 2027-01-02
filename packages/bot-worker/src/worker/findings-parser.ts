@@ -22,6 +22,14 @@ type CrossRepoSearchDecision =
   | { status: 'searched'; trigger: CrossRepoSearchRunTrigger }
   | { status: 'skipped'; trigger: 'none' };
 
+/** The Agent answered in the right shape but says it did not review the diff. */
+export class ReviewNotPerformedError extends Error {
+  constructor(reason: string | undefined) {
+    super(`Agent did not review the diff: ${reason?.trim() || 'no reason given'}`);
+    this.name = 'ReviewNotPerformedError';
+  }
+}
+
 /**
  * Extract and validate the structured payload an Agent emits. This intentionally
  * uses small runtime checks instead of trusting TypeScript types: the input is
@@ -64,6 +72,12 @@ function validatePayload(value: unknown): FindingsPayload {
       throw new Error('FindingsPayload.summary must be a string when provided');
     }
     payload.summary = object.summary;
+  }
+
+  // A model can decline the task and still emit valid, empty findings. Counting
+  // that as a clean pass would score a diff nobody reviewed.
+  if (object.reviewed === false && payload.findings.length === 0) {
+    throw new ReviewNotPerformedError(payload.summary);
   }
 
   return payload;

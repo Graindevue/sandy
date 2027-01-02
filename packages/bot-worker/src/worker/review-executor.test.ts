@@ -1154,6 +1154,44 @@ describe('ReviewExecutor', () => {
     expect(cloneManager.removed).toEqual(['acme/widget@job-1']);
   });
 
+  it('leaves the Review incomplete when an Agent declines to review the diff', async () => {
+    const store = new FakeExecutionStore(makeContext());
+    const poster = new FakePoster();
+    const declined = {
+      reviewed: false,
+      summary: 'I cannot perform this review.',
+      crossRepoSearch: { status: 'skipped', trigger: 'none', rationale: 'Not searched.' },
+      findings: [],
+    };
+    const executor = new ReviewExecutor({
+      ...fixtureExecutorOptions,
+      store,
+      cloneManager: new FakeCloneManager(),
+      poster,
+      archetypeAssigner: new FakeArchetypeAssigner(),
+      diffInspector: { changedLineCount: async () => 42 },
+      runner: {
+        runAgent: async () =>
+          runnerOutput(`<findings>${JSON.stringify(declined)}</findings>`, agentRunUsage),
+      },
+      resolveAgent: () => logicAgent,
+      now: nextNow([100, 200, 300]),
+    });
+
+    await executor.executeClaimedJob('job-1');
+
+    expect(poster.results[0]?.summary).toContain(
+      'Review incomplete: 1 of 1 Agents failed (logic).',
+    );
+    expect(poster.results[0]?.summary).toContain('not scored (review incomplete)');
+    expect(store.agentRuns[0]).toMatchObject({
+      agentKey: 'logic',
+      status: 'failed',
+      error: expect.stringContaining('did not review the diff: I cannot perform this review.'),
+      usage: agentRunUsage,
+    });
+  });
+
   it('marks the job failed when persistence fails after a successful Agent run', async () => {
     const store = new FakeExecutionStore(makeContext());
     store.recordSynthesizedReview = async () => {

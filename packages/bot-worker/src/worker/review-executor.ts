@@ -25,7 +25,7 @@ import type {
 } from './codex-exec-runner.js';
 import type { DependencyDownloadCacheMetrics } from './dependency-download-cache.js';
 import type { DependencyInstallResult } from './dependency-install.js';
-import { parseFindingsPayload } from './findings-parser.js';
+import { parseFindingsPayload, ReviewNotPerformedError } from './findings-parser.js';
 import type {
   PostedReviewResult,
   PostedSummaryComment,
@@ -1096,7 +1096,11 @@ export class ReviewExecutor {
         startedAt,
         finishedAt: this.#now(),
         error: describeError(error),
-        failureClass: parsingOutput ? 'malformed findings output' : agentFailureClass(error),
+        failureClass: parsingOutput
+          ? error instanceof ReviewNotPerformedError
+            ? 'review not performed'
+            : 'malformed findings output'
+          : agentFailureClass(error),
         ...(usage !== undefined ? { usage } : {}),
       };
     }
