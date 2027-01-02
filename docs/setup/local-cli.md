@@ -119,7 +119,7 @@ The CLI chooses Product configuration in this order:
 1. `--config <path>` or `SANDY_CONFIG_PATH`.
 2. The Sandy checkout's `.config/bot.yaml`, when it lists the Repo.
 3. The GitHub Action's defaults: `logic`, `security`, and conditional `convex`
-   reviewers on `gpt-6.1-sol` at `xhigh` effort.
+   reviewers on `gpt-6.3-astra` at `xhigh` effort.
 
 `--model` replaces every reviewer's model. In a multi-repo Product, sibling
 Repos are cloned into `~/.sandy/cli/repos`, or `$SANDY_CLI_HOME/repos`, from

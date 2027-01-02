@@ -33,7 +33,7 @@ describe('shipped agents/', () => {
     for (const agent of agents.values()) {
       expect(agent.name.length).toBeGreaterThan(0);
       expect(agent.description.length).toBeGreaterThan(0);
-      expect(agent.model).toBe('gpt-6.1-sol');
+      expect(agent.model).toBe('gpt-6.3-astra');
       expect(agent.effort).toBe('xhigh');
       expect(agent.vendor).toBe('codex');
       expect(agent.tools).toBeUndefined();

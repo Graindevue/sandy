@@ -25,7 +25,7 @@ const protocolFixture = `
 const fs = require('node:fs');
 const path = require('node:path');
 const args = process.argv.slice(2);
-if (args[0] === '--version') { console.log('codex-cli 0.162.0'); process.exit(0); }
+if (args[0] === '--version') { console.log('codex-cli 0.180.0'); process.exit(0); }
 if (args.includes('generate-json-schema')) {
   const out = args[args.indexOf('--out') + 1];
   fs.mkdirSync(path.join(out, 'v2'), { recursive: true });
@@ -46,7 +46,7 @@ let nextThread = 0;
 const turns = [];
 require('node:readline').createInterface({input:process.stdin}).on('line',line=> {
   const {id,method,params} = JSON.parse(line);
-  if (method === 'initialize') reply(id,{userAgent:'codex/0.162.0'});
+  if (method === 'initialize') reply(id,{userAgent:'codex/0.180.0'});
   if (method === 'thread/start') reply(id,{thread:{id:'thread-'+ ++nextThread},cwd:params.cwd,runtimeWorkspaceRoots:params.runtimeWorkspaceRoots,approvalPolicy:'never',activePermissionProfile:{id:'sandy'}});
   if (method === 'thread/backgroundTerminals/clean') reply(id,{});
   if (method === 'turn/start') {
@@ -85,7 +85,7 @@ const agent: AgentDefinition = {
   description: 'Find bugs',
   category: 'logic',
   vendor: 'codex',
-  model: 'gpt-6.1-sol',
+  model: 'gpt-6.3-astra',
   effort: 'xhigh',
   tools: [],
   maxIterations: 30,
@@ -865,7 +865,7 @@ process.stdout.write(JSON.stringify({type:'item.completed',item:{type:'agent_mes
 
   it('falls back before Agent execution if the pin or required schema is incompatible', async () => {
     for (const program of [
-      protocolFixture.replace('codex-cli 0.162.0', 'codex-cli 0.161.0'),
+      protocolFixture.replace('codex-cli 0.180.0', 'codex-cli 0.179.0'),
       protocolFixture.replace("['threadId','turnId','tokenUsage']", "['threadId']"),
     ]) {
       const f = await executable(program);
@@ -978,7 +978,7 @@ process.stdout.write(JSON.stringify({type:'item.completed',item:{type:'agent_mes
         if (!environment.HOME.startsWith(params.cwd+'/') || !environment.TMPDIR.startsWith(params.cwd+'/')) throw new Error('Tool home must be private');
       }
       if (method === 'turn/start') {
-        if (params.model !== 'gpt-6.1-sol' || params.effort !== 'xhigh') throw new Error('Persona configuration changed');
+        if (params.model !== 'gpt-6.3-astra' || params.effort !== 'xhigh') throw new Error('Persona configuration changed');
         if (nextThread !== 1 || turns.length > 2) throw new Error('Investigation was restarted');
         if (turns.length === 2 && !params.input[0].text.includes('Do not repeat your investigation')) throw new Error('Recovery must only finish output');
         const turnId = 'turn-'+turns.length;

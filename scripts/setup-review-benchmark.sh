@@ -234,7 +234,7 @@ pause "Appuie sur Entrée pour créer cette session séparée."
 stage "Se connecter à Codex"
 say "Une fenêtre du navigateur va s'ouvrir. Connecte le compte ChatGPT autorisé à utiliser Codex."
 step "La session sera créée dans un dossier temporaire séparé de ton login Codex habituel."
-CODEX_HOME="$SANDY_TEST_LOGIN_DIR" npm exec --yes --ignore-scripts --package=@openai/codex@0.162.0 -- \
+CODEX_HOME="$SANDY_TEST_LOGIN_DIR" npm exec --yes --ignore-scripts --package=@openai/codex@0.180.0 -- \
   codex -c 'cli_auth_credentials_store="file"' -c 'forced_login_method="chatgpt"' login
 node --input-type=module - "$SANDY_TEST_LOGIN_DIR/auth.json" <<'JS'
 import { readFile } from 'node:fs/promises';

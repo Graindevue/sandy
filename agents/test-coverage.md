@@ -2,7 +2,7 @@
 name: test-coverage
 description: Reviews diffs for demonstrated gaps in behavioral assertions and test quality using targeted tests and coverage evidence.
 vendor: codex
-model: gpt-6.1-sol
+model: gpt-6.3-astra
 effort: xhigh
 completionSignal: "</findings>"
 defaultEnabled: false

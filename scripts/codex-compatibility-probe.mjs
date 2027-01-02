@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
-const PIN = '0.162.0';
+const PIN = '0.180.0';
 
 /** Exercise the actual pinned binary; all provider responses and credentials are disposable. */
 export async function runCompatibilityProbe(executable = 'codex') {

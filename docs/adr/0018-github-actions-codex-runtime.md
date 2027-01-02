@@ -117,7 +117,7 @@ expiry stop admission, interrupt active turns, drain final events and await
 runtime shutdown before removing workspaces or persisting authentication.
 Partial Reviews are visibly incomplete and cannot appear as an all-clear.
 
-The preferred adapter is validated against deployed Codex **0.162.0**, including
+The preferred adapter is validated against deployed Codex **0.180.0**, including
 its generated experimental protocol. Compatibility fallback occurs only before
 Agent execution. Serial remains the production default: exact-pin protocol
 fixtures establish mechanics, while promotion additionally requires real Linux

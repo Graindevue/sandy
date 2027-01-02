@@ -38,7 +38,7 @@ runs independent Agent threads in one managed Codex app-server with a bounded
 concurrency cap.
 This uses ChatGPT plan quota; GitHub Actions compute remains a separate cost.
 Default `logic`, `security`, and conditional `convex` reviewers use
-`gpt-6.1-sol` with `xhigh` effort. Optional shipped personas use the same model
+`gpt-6.3-astra` with `xhigh` effort. Optional shipped personas use the same model
 and effort when enabled.
 
 Dependencies are installed once so reviewers can run focused tests to verify

@@ -12,7 +12,7 @@ const input: RunAgentInput = {
     description: 'Find bugs',
     category: 'logic',
     vendor: 'codex',
-    model: 'gpt-6.1-sol',
+    model: 'gpt-6.3-astra',
     completionSignal: '</findings>',
     defaultEnabled: true,
     systemPrompt: 'Find concrete logic bugs.',

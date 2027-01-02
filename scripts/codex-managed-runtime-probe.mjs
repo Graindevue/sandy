@@ -195,7 +195,7 @@ export async function runManagedRuntimeProbe(
   let stopped = true;
   try {
     const version = (await exec(executable, ['--version'], { timeout: 10_000 })).stdout.trim();
-    assert.equal(version, 'codex-cli 0.162.0');
+    assert.equal(version, 'codex-cli 0.180.0');
     await mkdir(auth);
     await mkdir(seed);
     if (workspaceRouting) {
@@ -451,7 +451,7 @@ assert.equal(fs.readFileSync('linked-source.cjs','utf8'),'exports.value=3;\\n');
           key: keys[index],
           name: keys[index],
           vendor: 'codex',
-          model: 'gpt-6.1-sol',
+          model: 'gpt-6.3-astra',
           effort: 'high',
           fastMode: index === 0,
           completionSignal: '</findings>',

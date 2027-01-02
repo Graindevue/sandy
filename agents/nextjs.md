@@ -2,7 +2,7 @@
 name: nextjs
 description: Reviews diffs in Next.js codebases for installed-version routing, caching, server action, and rendering correctness.
 vendor: codex
-model: gpt-6.1-sol
+model: gpt-6.3-astra
 effort: xhigh
 completionSignal: "</findings>"
 defaultEnabled: false

@@ -190,7 +190,7 @@ describe('loadAgentDefinitions', () => {
 
   it.each([
     { vendor: 'claude', model: 'opus' },
-    { vendor: 'codex', model: 'gpt-6.1-sol' },
+    { vendor: 'codex', model: 'gpt-6.3-astra' },
   ])('parses max effort for $vendor', async ({ vendor, model }) => {
     write(
       defaultsDir,

@@ -11,27 +11,27 @@ const usage = {
 describe('review usage summary', () => {
   it('prices cached reads separately and cache writes as regular input, with the Fast multiplier', () => {
     const summary = buildReviewUsageSummary([
-      { agent: { key: 'logic', model: 'gpt-6.1-sol', fastMode: true }, usage },
+      { agent: { key: 'logic', model: 'gpt-6.3-astra', fastMode: true }, usage },
       { agent: { key: 'security', model: 'gpt-6-luna' }, usage },
     ]);
     expect(summary).toContain(
-      '| logic | gpt-6.1-sol | Fast | 120,000 | 800,000 | 10,000 | 21.00 |',
+      '| logic | gpt-6.3-astra | Fast | 120,000 | 800,000 | 10,000 | 84.00 |',
     );
     expect(summary).toContain(
       '| security | gpt-6-luna | Standard | 120,000 | 800,000 | 10,000 | 0.625 |',
     );
-    expect(summary).toContain('**21.625 credits**');
+    expect(summary).toContain('**84.625 credits**');
     expect(summary).toContain('not a subscription charge or quota measurement');
     expect(summary).toContain('Excludes the authentication warm-up');
   });
 
   it('keeps missing usage and unknown prices out of a clearly marked partial subtotal', () => {
     const summary = buildReviewUsageSummary([
-      { agent: { key: 'logic', model: 'gpt-6.1-sol' }, usage },
-      { agent: { key: 'security', model: 'gpt-6.1-sol' }, usage: undefined },
+      { agent: { key: 'logic', model: 'gpt-6.3-astra' }, usage },
+      { agent: { key: 'security', model: 'gpt-6.3-astra' }, usage: undefined },
       { agent: { key: 'other|agent', model: 'future\nmodel' }, usage },
     ]);
-    expect(summary).toContain('subtotal (reported, priced Agents only): **10.50 credits**');
+    expect(summary).toContain('subtotal (reported, priced Agents only): **42.00 credits**');
     expect(summary).toContain('Usage is incomplete');
     expect(summary).toContain('unknown model rate');
     expect(summary).toContain('other\\|agent | future model');
@@ -39,7 +39,7 @@ describe('review usage summary', () => {
   });
 
   it('distinguishes unavailable usage from a reported zero', () => {
-    const agent = { key: 'logic', model: 'gpt-6.1-sol' };
+    const agent = { key: 'logic', model: 'gpt-6.3-astra' };
     expect(buildReviewUsageSummary([{ agent, usage: undefined }])).toContain(
       'Credit estimate unavailable',
     );

@@ -34,7 +34,7 @@ inputs:
     default: ''
   model:
     description: Codex model for the generated logic/security/conditional-convex agent configuration.
-    default: gpt-6.1-sol
+    default: gpt-6.3-astra
   agent-execution-mode:
     description: serial (rollout default) or parallel (opt in only after runtime and quality gates).
     default: serial
@@ -93,7 +93,7 @@ runs:
       run: |
         pnpm install --frozen-lockfile --ignore-scripts
         pnpm --filter @sandy/shared-types --filter @sandy/manifest-builder --filter @sandy/bot-worker build
-        npm install --global --ignore-scripts @openai/codex@0.162.0
+        npm install --global --ignore-scripts @openai/codex@0.180.0
         # This trusted pinned tool downloads its native binary before any
         # credentials are materialized. Reviewed dependency scripts stay disabled.
         npm install --global opensrc@0.7.3

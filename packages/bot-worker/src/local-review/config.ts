@@ -7,7 +7,7 @@ import { originDefaultBranch, type RemoteRepository, type ReviewBase } from './g
 import { type LocalReviewHome, pathExists, removeTree } from './home.js';
 
 /** Matches the GitHub Action's default `model` input. */
-export const DEFAULT_LOCAL_REVIEW_MODEL = 'gpt-6.1-sol';
+export const DEFAULT_LOCAL_REVIEW_MODEL = 'gpt-6.3-astra';
 
 export interface LocalReviewConfig {
   loader: ConfigLoader;

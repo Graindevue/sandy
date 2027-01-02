@@ -41,7 +41,7 @@ const agent: AgentDefinition = {
   description: 'Find bugs',
   category: 'logic',
   vendor: 'codex',
-  model: 'gpt-6.1-sol',
+  model: 'gpt-6.3-astra',
   effort: 'xhigh',
   tools: [],
   maxIterations: 30,
@@ -258,7 +258,7 @@ describe('CodexExecRunner through ReviewAgentRunner.runAgent', () => {
       const f = await fixture(`
       let prompt = ''; for await (const chunk of process.stdin) prompt += chunk;
       const args = process.argv.slice(2);
-      if (!args.includes('--json') || args[args.indexOf('--model') + 1] !== 'gpt-6.1-sol' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options');
+      if (!args.includes('--json') || args[args.indexOf('--model') + 1] !== 'gpt-6.3-astra' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options');
       const shellPolicy = args.find(value => value.startsWith('shell_environment_policy.set='));
       const path = await import('node:path');
       const turboCache = process.env.TURBO_CACHE_DIR;
@@ -306,7 +306,7 @@ describe('CodexExecRunner through ReviewAgentRunner.runAgent', () => {
       let prompt = ''; for await (const chunk of process.stdin) prompt += chunk;
       const args = process.argv.slice(2);
       const resumed = args.includes('resume');
-      if (args[args.indexOf('--model') + 1] !== 'gpt-6.1-sol' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options on exec or resume');
+      if (args[args.indexOf('--model') + 1] !== 'gpt-6.3-astra' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options on exec or resume');
       if (!args.includes(${JSON.stringify(`service_tier="${fastMode ? 'fast' : 'default'}"`)}) || args.includes('features.fast_mode=true') !== ${fastMode === true}) throw new Error('Wrong Fast mode on exec or resume');
       if (resumed && (!args.includes('review-thread') || args.includes('--last') || prompt.includes('PR diff:'))) throw new Error('Wrong resume context');
       process.stdout.write(JSON.stringify({type:'thread.started',thread_id:'review-thread'}) + '\\n');

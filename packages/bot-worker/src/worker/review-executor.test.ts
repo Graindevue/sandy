@@ -49,7 +49,7 @@ describe('ReviewExecutor', () => {
         resolveAgent: (_repo, key) => ({
           ...(key === 'logic' ? logicAgent : securityAgent),
           vendor: 'codex',
-          model: 'gpt-6.1-sol',
+          model: 'gpt-6.3-astra',
           effort: 'xhigh',
         }),
       });
@@ -62,15 +62,15 @@ describe('ReviewExecutor', () => {
           effort: agent.effort,
         })),
       ).toEqual([
-        { key: 'logic', fastMode, model: 'gpt-6.1-sol', effort: 'xhigh' },
-        { key: 'security', fastMode, model: 'gpt-6.1-sol', effort: 'xhigh' },
+        { key: 'logic', fastMode, model: 'gpt-6.3-astra', effort: 'xhigh' },
+        { key: 'security', fastMode, model: 'gpt-6.3-astra', effort: 'xhigh' },
       ]);
       const summary = poster.results[0]?.summary;
       expect(summary).toContain(
-        `| logic | gpt-6.1-sol | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
+        `| logic | gpt-6.3-astra | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
       );
       expect(summary).toContain(
-        `| security | gpt-6.1-sol | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
+        `| security | gpt-6.3-astra | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
       );
       expect(summary).toContain('Estimated purchased-credit total');
     },

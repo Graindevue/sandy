@@ -212,7 +212,7 @@ export async function runPreparationProbe(executable = 'codex', outputPath) {
     const version = (
       await exec(executable, ['--version'], { env: environment, timeout: 10_000 })
     ).stdout.trim();
-    assert.equal(version, 'codex-cli 0.162.0', 'Use the exact deployed Codex pin');
+    assert.equal(version, 'codex-cli 0.180.0', 'Use the exact deployed Codex pin');
     const canary = await preparationCanary(executable, root, codexHome, environment);
     const protectedAncestor =
       process.platform === 'linux'

@@ -2,7 +2,7 @@
 name: style
 description: Reviews diffs for evidenced maintainability problems beyond the configured formatter/linter. Explicitly enabled per Repo.
 vendor: codex
-model: gpt-6.1-sol
+model: gpt-6.3-astra
 effort: xhigh
 completionSignal: "</findings>"
 defaultEnabled: false

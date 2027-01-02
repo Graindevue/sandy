@@ -129,7 +129,7 @@ describe('buildBenchmarkReport', () => {
         await writeFile(
           executable,
           `#!/usr/bin/env node
-        if (process.argv[2] === '--version') { console.log('codex-cli 0.162.0'); process.exit(0); }
+        if (process.argv[2] === '--version') { console.log('codex-cli 0.180.0'); process.exit(0); }
         if (process.argv[2] !== 'sandbox') throw new Error('Model runtime must not start');
         process.stderr.write('bwrap: Read-only file system SENSITIVE_DIAGNOSTIC_SENTINEL');
         process.exit(1);
@@ -197,7 +197,7 @@ describe('buildBenchmarkReport', () => {
           `#!/usr/bin/env node
 const fs=require('node:fs'); const path=require('node:path'); const {spawnSync}=require('node:child_process');
 const args=process.argv.slice(2);
-if(args[0]==='--version'){console.log('codex-cli 0.162.0');process.exit(0);}
+if(args[0]==='--version'){console.log('codex-cli 0.180.0');process.exit(0);}
 if(args[0]==='sandbox'){const command=args.slice(args.indexOf('--')+1);const run=spawnSync(command[0],command.slice(1),{stdio:'inherit'});process.exit(run.status??1);}
 if(args.includes('generate-json-schema')){
  const out=args[args.indexOf('--out')+1];fs.mkdirSync(path.join(out,'v2'),{recursive:true});

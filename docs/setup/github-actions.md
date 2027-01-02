@@ -259,7 +259,7 @@ live authentication rotation, finding recall or production latency.
 
 Without `SANDY_CONFIG_PATH`, the action creates one Product for the caller Repo
 and selects `logic` and `security`, adding `convex` only for Convex changes.
-All three use `gpt-6.1-sol` with `xhigh` effort by default. When dependency
+All three use `gpt-6.3-astra` with `xhigh` effort by default. When dependency
 installation succeeds, reviewers can run focused tests for concrete Findings.
 Sandy leaves the full repository suite to CI by default, rather than blocking
 every review on recursive builds and unrelated tests. The summary explicitly
@@ -269,7 +269,7 @@ reports this deferral. Optional repository variables:
 |----------|---------|
 | `SANDY_PRODUCT_SLUG` | Stable Product identity; defaults to repository name. |
 | `SANDY_PRODUCT_NAME` | Product display name. |
-| `SANDY_MODEL` | Codex model for generated config; default `gpt-6.1-sol`. Effort is `xhigh` for all selected reviewers. |
+| `SANDY_MODEL` | Codex model for generated config; default `gpt-6.3-astra`. Effort is `xhigh` for all selected reviewers. |
 | `SANDY_CONFIG_PATH` | Trusted `bot.yaml` path relative to `GITHUB_WORKSPACE`. |
 | `SANDY_TEST_MODE` | `targeted` (default) leaves full-suite execution to CI; `suite` runs the root test script once before reviewers. |
 | `SANDY_TEST_TIMEOUT_SECONDS` | Full-suite budget in `suite` mode: 1–600 seconds, default 120. |
@@ -348,11 +348,12 @@ cached input, output tokens, and estimated purchased credits, plus a review
 total. Failed Agents contribute reported usage when available; missing usage
 and unknown model prices are disclosed and leave a partial subtotal.
 [OpenAI's credit rates](https://learn.chatgpt.com/docs/pricing#token-rates),
-verified 2026-10-16, are built into the estimator. Cache writes count as ordinary
+verified 2027-01-02, are built into the estimator. Cache writes count as ordinary
 input, and Fast mode multiplies purchased-credit estimates by two. This is not
 an exact dollar charge or subscription quota measurement: included subscription
-usage has separate accounting, with Fast mode consuming limits at 2.5 times
-the standard rate according to [OpenAI's speed guide](https://learn.chatgpt.com/docs/agent-configuration/speed#fast-mode).
+usage has separate accounting, with Fast mode consuming limits on
+`gpt-6.3-astra` at twice the standard rate according to
+[OpenAI's speed multipliers](https://learn.chatgpt.com/docs/pricing#speed-multipliers).
 The estimate excludes the authentication warm-up and GitHub Actions compute.
 Monitor your ChatGPT plan quota and Actions minutes separately.
 
