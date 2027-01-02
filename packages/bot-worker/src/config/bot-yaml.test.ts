@@ -418,14 +418,14 @@ products:
       overrides:
         logic:
           vendor: codex
-          model: gpt-6.1-sol
+          model: gpt-6.3-astra
           effort: ${effort}
 `;
 
     const product = parseBotConfig(yaml).products[0];
 
     expect(product?.agentOverrides).toEqual({
-      logic: { vendor: 'codex', model: 'gpt-6.1-sol', effort },
+      logic: { vendor: 'codex', model: 'gpt-6.3-astra', effort },
     });
   });
 

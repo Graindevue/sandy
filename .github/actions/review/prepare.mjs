@@ -58,12 +58,14 @@ if (env.SANDY_INPUT_CONFIG_PATH) {
   }
   await copyFile(source, configPath);
 } else {
-  const model = env.SANDY_INPUT_MODEL?.trim() || 'gpt-6.1-sol';
+  const model = env.SANDY_INPUT_MODEL?.trim() || 'gpt-6.3-astra';
+  // Separate because gpt-6.3-astra declines security reviews.
+  const securityModel = env.SANDY_INPUT_SECURITY_MODEL?.trim() || 'gpt-6.2-sol';
   const slug = env.SANDY_INPUT_PRODUCT_SLUG?.trim() || repository.name.toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
     throw new Error('product-slug must contain only lowercase letters, numbers and hyphens');
   }
-  const runtime = (effort) => ({ vendor: 'codex', model, effort });
+  const runtime = (model) => ({ vendor: 'codex', model, effort: 'xhigh' });
   // JSON is valid YAML; serializing avoids YAML injection through action inputs.
   await writeFile(
     configPath,
@@ -83,9 +85,9 @@ if (env.SANDY_INPUT_CONFIG_PATH) {
             agents: {
               enable: ['logic', 'security', 'convex'],
               overrides: {
-                logic: runtime('xhigh'),
-                security: runtime('xhigh'),
-                convex: runtime('xhigh'),
+                logic: runtime(model),
+                security: runtime(securityModel),
+                convex: runtime(model),
               },
             },
           },

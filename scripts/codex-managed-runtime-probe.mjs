@@ -40,6 +40,8 @@ export async function runManagedRuntimeProbe(
   const auth = join(root, 'auth');
   const seed = join(root, 'seed');
   const keys = ['logic', 'security', 'framework'];
+  // Security stays on another model, so one runtime must serve both.
+  const models = ['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.3-astra'];
   const pending = [];
   const responded = new Set();
   let clones;
@@ -109,6 +111,7 @@ export async function runManagedRuntimeProbe(
         JSON.stringify(body.input).includes(`NATIVE_PROBE_${key}`),
       );
       assert.ok(index >= 0, 'Unexpected native probe persona');
+      assert.equal(body.model, models[index], 'Each agent must request its own model');
       if (workspaceRouting)
         assert.equal(
           body.service_tier,
@@ -195,7 +198,7 @@ export async function runManagedRuntimeProbe(
   let stopped = true;
   try {
     const version = (await exec(executable, ['--version'], { timeout: 10_000 })).stdout.trim();
-    assert.equal(version, 'codex-cli 0.162.0');
+    assert.equal(version, 'codex-cli 0.180.0');
     await mkdir(auth);
     await mkdir(seed);
     if (workspaceRouting) {
@@ -451,7 +454,7 @@ assert.equal(fs.readFileSync('linked-source.cjs','utf8'),'exports.value=3;\\n');
           key: keys[index],
           name: keys[index],
           vendor: 'codex',
-          model: 'gpt-6.1-sol',
+          model: models[index],
           effort: 'high',
           fastMode: index === 0,
           completionSignal: '</findings>',
@@ -533,7 +536,8 @@ assert.equal(fs.readFileSync('linked-source.cjs','utf8'),'exports.value=3;\\n');
     } finally {
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
-      if (stopped) await rm(root, { recursive: true, force: true });
+      if (stopped)
+        await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }
 }
@@ -660,7 +664,8 @@ process.exit(result.status??1);
     } finally {
       authority.closeAllConnections();
       await new Promise((resolve) => authority.close(resolve));
-      if (stopped) await rm(root, { recursive: true, force: true });
+      if (stopped)
+        await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }
 }

@@ -117,7 +117,7 @@ expiry stop admission, interrupt active turns, drain final events and await
 runtime shutdown before removing workspaces or persisting authentication.
 Partial Reviews are visibly incomplete and cannot appear as an all-clear.
 
-The preferred adapter is validated against deployed Codex **0.162.0**, including
+The preferred adapter is validated against deployed Codex **0.180.0**, including
 its generated experimental protocol. Compatibility fallback occurs only before
 Agent execution. Serial remains the production default: exact-pin protocol
 fixtures establish mechanics, while promotion additionally requires real Linux
@@ -125,6 +125,13 @@ isolation, dedicated-login refresh and writeback, matched latency measurements
 and adjudicated finding-quality gates. The
 [rollout report](../benchmarks/review-speed.md) records evidence and blockers.
 Changing prompts, models or coverage is not part of this comparison.
+
+Linux profiles carry no rules for `/proc`. They used to deny `/proc/*/environ`
+and `/proc/*/mem`, but Codex mounts a fresh `/proc` over such rules, so they never
+took effect. Codex 0.180.0 refuses to start with them. Host processes stay hidden
+because Codex gives each command its own process namespace. Required Linux checks
+put a canary in a host process's environment and verify that no environment
+readable inside the sandbox contains it.
 
 ### Amendment: overlay Agent workspaces
 

@@ -1,13 +1,15 @@
 import type { AgentDefinition, AgentRunUsage } from '@sandy/shared-types';
 
-// Purchased-credit rates per million tokens, verified 2026-10-16:
+// Purchased-credit rates per million tokens, verified 2027-01-02:
 // https://learn.chatgpt.com/docs/pricing#token-rates
 const CREDIT_RATES = new Map<string, readonly [number, number, number]>([
+  ['gpt-6.3-astra', [200, 10, 1000]],
+  ['gpt-6.2-sol', [50, 2.5, 250]],
   ['gpt-6.1-sol', [50, 2.5, 250]],
   ['gpt-6-astra', [250, 25, 1250]],
   ['gpt-6-sol', [50, 5, 250]],
   ['gpt-6-luna', [2.5, 0.25, 12.5]],
-  ['gpt-5.6-sol', [100, 10, 500]],
+  ['gpt-5.6-sol', [125, 12.5, 750]],
   ['gpt-5.6-terra', [50, 5, 300]],
   ['gpt-5.6-luna', [5, 0.5, 30]],
 ]);
@@ -61,7 +63,7 @@ export function buildReviewUsageSummary(entries: readonly AgentUsage[]): string 
     parts.push('An unknown model rate is excluded from the estimate.');
   }
   parts.push(
-    'Based on requested speed and [OpenAI credit rates](https://learn.chatgpt.com/docs/pricing#token-rates), verified 2026-10-16; Fast mode uses 2× purchased credits. This is an estimate, not a subscription charge or quota measurement. Excludes the authentication warm-up and GitHub Actions compute.',
+    'Based on requested speed and [OpenAI credit rates](https://learn.chatgpt.com/docs/pricing#token-rates), verified 2027-01-02; Fast mode uses 2× purchased credits. This is an estimate, not a subscription charge or quota measurement. Excludes the authentication warm-up and GitHub Actions compute.',
   );
   return parts.join('\n');
 }

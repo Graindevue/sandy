@@ -219,7 +219,7 @@ chmod 600 "$ENV_FILE"
 export GH_REPO="$SETUP_REPOSITORY"
 command -v gh >/dev/null || { printf 'Install GitHub CLI first: https://cli.github.com/\n' >&2; exit 1; }
 command -v codex >/dev/null || {
-  printf 'Install Codex first: npm install --global @openai/codex@0.162.0\n' >&2; exit 1;
+  printf 'Install Codex first: npm install --global @openai/codex@0.180.0\n' >&2; exit 1;
 }
 gh auth status >/dev/null 2>&1 || { printf 'Run gh auth login first.\n' >&2; exit 1; }
 [[ "$(gh api "repos/$SETUP_REPOSITORY" --jq .private)" == true ]] || {

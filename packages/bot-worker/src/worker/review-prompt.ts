@@ -95,6 +95,7 @@ You are running inside the checked-out PR worktree. Review the diff and emit exa
 
 <findings>
 {
+  "reviewed": true,
   "summary": "Optional one-paragraph review summary",
   "crossRepoSearch": {
     "status": "searched" | "skipped",
@@ -119,6 +120,8 @@ You are running inside the checked-out PR worktree. Review the diff and emit exa
 </findings>
 
 The finding above is an illustrative shape, not a real finding. "anchor" is REQUIRED on every finding and must be an object with repo/path/lineStart/lineEnd on an in-diff line. Omit "crossRepoReferences" unless you confirmed affected sibling-Repo consumers. Emit "findings": [] when you find nothing.
+
+"reviewed" says whether you did the review you were asked for. Set it to false, and give the reason in "summary", when you did not examine the diff for your area, for example because you declined the task. Unresolved checks within a review you did perform keep it true.
 `;
 }
 

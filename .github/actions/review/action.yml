@@ -33,8 +33,11 @@ inputs:
     description: Product display name when generating configuration.
     default: ''
   model:
-    description: Codex model for the generated logic/security/conditional-convex agent configuration.
-    default: gpt-6.1-sol
+    description: Codex model for the generated logic and conditional-convex agent configuration.
+    default: gpt-6.3-astra
+  security-model:
+    description: Codex model for the generated security agent configuration. gpt-6.3-astra declines security reviews.
+    default: gpt-6.2-sol
   agent-execution-mode:
     description: serial (rollout default) or parallel (opt in only after runtime and quality gates).
     default: serial
@@ -67,6 +70,7 @@ runs:
         SANDY_INPUT_PRODUCT_SLUG: ${{ inputs.product-slug }}
         SANDY_INPUT_PRODUCT_NAME: ${{ inputs.product-name }}
         SANDY_INPUT_MODEL: ${{ inputs.model }}
+        SANDY_INPUT_SECURITY_MODEL: ${{ inputs.security-model }}
         SANDY_AUTH_ENVIRONMENT: ${{ inputs.auth-environment }}
       run: node "$GITHUB_ACTION_PATH/prepare.mjs"
 
@@ -93,7 +97,7 @@ runs:
       run: |
         pnpm install --frozen-lockfile --ignore-scripts
         pnpm --filter @sandy/shared-types --filter @sandy/manifest-builder --filter @sandy/bot-worker build
-        npm install --global --ignore-scripts @openai/codex@0.162.0
+        npm install --global --ignore-scripts @openai/codex@0.180.0
         # This trusted pinned tool downloads its native binary before any
         # credentials are materialized. Reviewed dependency scripts stay disabled.
         npm install --global opensrc@0.7.3

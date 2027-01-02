@@ -152,7 +152,8 @@ jobs:
           config-path: ${{ vars.SANDY_CONFIG_PATH }}
           product-slug: ${{ vars.SANDY_PRODUCT_SLUG }}
           product-name: ${{ vars.SANDY_PRODUCT_NAME }}
-          model: ${{ vars.SANDY_MODEL || 'gpt-6.1-sol' }}
+          model: ${{ vars.SANDY_MODEL || 'gpt-6.3-astra' }}
+          security-model: ${{ vars.SANDY_SECURITY_MODEL || 'gpt-6.2-sol' }}
           test-mode: ${{ vars.SANDY_TEST_MODE || 'targeted' }}
           test-timeout-seconds: ${{ vars.SANDY_TEST_TIMEOUT_SECONDS || '120' }}
           agent-execution-mode: ${{ vars.SANDY_AGENT_EXECUTION_MODE || 'serial' }}

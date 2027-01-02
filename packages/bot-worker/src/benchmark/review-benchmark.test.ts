@@ -129,7 +129,7 @@ describe('buildBenchmarkReport', () => {
         await writeFile(
           executable,
           `#!/usr/bin/env node
-        if (process.argv[2] === '--version') { console.log('codex-cli 0.162.0'); process.exit(0); }
+        if (process.argv[2] === '--version') { console.log('codex-cli 0.180.0'); process.exit(0); }
         if (process.argv[2] !== 'sandbox') throw new Error('Model runtime must not start');
         process.stderr.write('bwrap: Read-only file system SENSITIVE_DIAGNOSTIC_SENTINEL');
         process.exit(1);
@@ -197,7 +197,7 @@ describe('buildBenchmarkReport', () => {
           `#!/usr/bin/env node
 const fs=require('node:fs'); const path=require('node:path'); const {spawnSync}=require('node:child_process');
 const args=process.argv.slice(2);
-if(args[0]==='--version'){console.log('codex-cli 0.162.0');process.exit(0);}
+if(args[0]==='--version'){console.log('codex-cli 0.180.0');process.exit(0);}
 if(args[0]==='sandbox'){const command=args.slice(args.indexOf('--')+1);const run=spawnSync(command[0],command.slice(1),{stdio:'inherit'});process.exit(run.status??1);}
 if(args.includes('generate-json-schema')){
  const out=args[args.indexOf('--out')+1];fs.mkdirSync(path.join(out,'v2'),{recursive:true});
@@ -219,7 +219,7 @@ require('node:readline').createInterface({input:process.stdin}).on('line',async 
   const turnId='turn-'+params.threadId;reply({turn:{id:turnId}});
   if(JSON.stringify(params.input).includes('NATIVE_PROBE_')){
    const config=fs.readFileSync(path.join(process.env.CODEX_HOME,'config.toml'),'utf8');const base=/base_url="([^"]+)"/.exec(config)[1];
-   const response=await fetch(base+'/responses',{method:'POST',body:JSON.stringify({input:params.input})});const events=(await response.text()).split('\\n').filter(line=>line.startsWith('data: ')).map(line=>JSON.parse(line.slice(6)));
+   const response=await fetch(base+'/responses',{method:'POST',body:JSON.stringify({model:params.model,input:params.input})});const events=(await response.text()).split('\\n').filter(line=>line.startsWith('data: ')).map(line=>JSON.parse(line.slice(6)));
    const usage=events.find(e=>e.type==='response.completed').response.usage;const text=events.find(e=>e.type==='response.output_item.done').item.content[0].text;
    const total={inputTokens:usage.input_tokens,cachedInputTokens:usage.input_tokens_details.cached_tokens,cacheWriteInputTokens:0,outputTokens:usage.output_tokens};
    send({method:'thread/tokenUsage/updated',params:{threadId:params.threadId,turnId,tokenUsage:{total,last:total}}});

@@ -7,7 +7,10 @@ import { originDefaultBranch, type RemoteRepository, type ReviewBase } from './g
 import { type LocalReviewHome, pathExists, removeTree } from './home.js';
 
 /** Matches the GitHub Action's default `model` input. */
-export const DEFAULT_LOCAL_REVIEW_MODEL = 'gpt-6.1-sol';
+export const DEFAULT_LOCAL_REVIEW_MODEL = 'gpt-6.3-astra';
+
+/** Matches the GitHub Action's default `security-model` input; Astra declines security reviews. */
+export const DEFAULT_LOCAL_SECURITY_MODEL = 'gpt-6.2-sol';
 
 export interface LocalReviewConfig {
   loader: ConfigLoader;
@@ -79,7 +82,11 @@ export function generatedBotYaml(repo: RemoteRepository, defaultBranch: string):
           repos: [{ owner: repo.owner, name: repo.name, defaultBranch }],
           agents: {
             enable: ['logic', 'security', 'convex'],
-            overrides: { logic: runtime, security: runtime, convex: runtime },
+            overrides: {
+              logic: runtime,
+              security: { ...runtime, model: DEFAULT_LOCAL_SECURITY_MODEL },
+              convex: runtime,
+            },
           },
         },
       ],

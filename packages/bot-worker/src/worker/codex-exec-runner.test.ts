@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import {
   chmod,
   mkdir,
@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 import { promisify } from 'node:util';
 import type { AgentDefinition } from '@sandy/shared-types';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { CodexExecRunner, type RunAgentInput } from './codex-exec-runner.js';
 import { readPackageJson } from './dependency-install.js';
 
@@ -41,7 +41,7 @@ const agent: AgentDefinition = {
   description: 'Find bugs',
   category: 'logic',
   vendor: 'codex',
-  model: 'gpt-6.1-sol',
+  model: 'gpt-6.3-astra',
   effort: 'xhigh',
   tools: [],
   maxIterations: 30,
@@ -258,7 +258,7 @@ describe('CodexExecRunner through ReviewAgentRunner.runAgent', () => {
       const f = await fixture(`
       let prompt = ''; for await (const chunk of process.stdin) prompt += chunk;
       const args = process.argv.slice(2);
-      if (!args.includes('--json') || args[args.indexOf('--model') + 1] !== 'gpt-6.1-sol' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options');
+      if (!args.includes('--json') || args[args.indexOf('--model') + 1] !== 'gpt-6.3-astra' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options');
       const shellPolicy = args.find(value => value.startsWith('shell_environment_policy.set='));
       const path = await import('node:path');
       const turboCache = process.env.TURBO_CACHE_DIR;
@@ -306,7 +306,7 @@ describe('CodexExecRunner through ReviewAgentRunner.runAgent', () => {
       let prompt = ''; for await (const chunk of process.stdin) prompt += chunk;
       const args = process.argv.slice(2);
       const resumed = args.includes('resume');
-      if (args[args.indexOf('--model') + 1] !== 'gpt-6.1-sol' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options on exec or resume');
+      if (args[args.indexOf('--model') + 1] !== 'gpt-6.3-astra' || !args.includes(${JSON.stringify(`model_reasoning_effort="${effort}"`)})) throw new Error('Wrong model options on exec or resume');
       if (!args.includes(${JSON.stringify(`service_tier="${fastMode ? 'fast' : 'default'}"`)}) || args.includes('features.fast_mode=true') !== ${fastMode === true}) throw new Error('Wrong Fast mode on exec or resume');
       if (resumed && (!args.includes('review-thread') || args.includes('--last') || prompt.includes('PR diff:'))) throw new Error('Wrong resume context');
       process.stdout.write(JSON.stringify({type:'thread.started',thread_id:'review-thread'}) + '\\n');
@@ -1024,6 +1024,14 @@ describe('CodexExecRunner through ReviewAgentRunner.installDependencies', () => 
       await writeFile(join(f.codexHome, 'auth.json'), '{"dummy":"probe-login"}');
       await mkdir(sandboxHome);
       await writeFile(join(sandboxHome, 'config.toml'), '');
+      const hostProcess = spawn('sleep', ['120'], {
+        env: { PATH: process.env.PATH, SANDY_HOST_CANARY: 'host-process-canary' },
+        stdio: 'ignore',
+      });
+      onTestFinished(() => void hostProcess.kill('SIGKILL'));
+      expect(await readFile(`/proc/${hostProcess.pid}/environ`, 'utf8')).toContain(
+        'host-process-canary',
+      );
       const manifest = JSON.stringify({
         name: 'sandy-native-sandbox-probe',
         version: '1.0.0',
@@ -1052,8 +1060,15 @@ describe('CodexExecRunner through ReviewAgentRunner.installDependencies', () => 
          import { execFileSync } from 'node:child_process';
          import { lookup } from 'node:dns/promises';
          import { dirname, join } from 'node:path';
-         for (const path of ${JSON.stringify([join(f.codexHome, 'auth.json'), keyPath, `/proc/${process.pid}/environ`, `/proc/${process.pid}/mem`])}) {
+         for (const path of ${JSON.stringify([join(f.codexHome, 'auth.json'), keyPath, `/proc/${process.pid}/environ`, `/proc/${process.pid}/mem`, `/proc/${hostProcess.pid}/environ`])}) {
            assert.throws(() => fs.openSync(path, 'r'), 'Credential path readable: ' + path);
+         }
+         const visible = fs.readdirSync('/proc').filter((name) => /^[0-9]+$/.test(name));
+         assert.ok(visible.includes(String(process.pid)), 'The sandbox must see its own processes');
+         for (const pid of visible) {
+           let environment = '';
+           try { environment = fs.readFileSync('/proc/' + pid + '/environ', 'utf8'); } catch {}
+           assert.doesNotMatch(environment, /host-process-canary|dummy-probe-|oidc-fixture/, 'Host environment readable: ' + pid);
          }
          assert.throws(() => fs.writeFileSync(${JSON.stringify(join(sandboxHome, 'config.toml'))}, 'malicious override'));
          assert.equal(process.env.GH_TOKEN, undefined);
@@ -1203,12 +1218,12 @@ describe('CodexExecRunner through ReviewAgentRunner.installDependencies', () => 
     26 * 60 * 1000,
   );
 
-  it('keeps Linux process credential denials within their two-level procfs scan', async () => {
+  it('leaves /proc to Codex, which refuses to start with denials under it', async () => {
     const f = await fixture(`
       const args = process.argv.slice(2);
       const profile = args.find(value => value.startsWith('permissions.sandy='));
-      if (!profile?.includes('"/proc/*/environ"="deny"') || !profile.includes('"/proc/*/mem"="deny"')) throw new Error('Missing process credential denials');
-      if (!profile.includes('glob_scan_max_depth=2')) throw new Error('Recursive procfs scan reaches inaccessible fd and namespace directories');
+      if (!profile?.includes('":minimal"="read"')) throw new Error('Expected the scoped Linux profile');
+      if (profile.includes('/proc')) throw new Error('Codex refuses profile rules under /proc');
       process.stdout.write('dependencies ready');
     `);
     await writeFile(join(f.input.worktreePath, 'package.json'), '{}');

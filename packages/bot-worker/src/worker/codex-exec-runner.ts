@@ -834,10 +834,8 @@ export class CodexExecRunner {
         grants.push(path);
         filesystem.push(`${JSON.stringify(path)}="read"`);
       }
-      // These patterns only match /proc/<pid>/<file>. Unbounded expansion also
-      // enters other users' fd/ns/task directories, which makes Linux sandbox
-      // construction fail before the reviewed command starts.
-      filesystem.push('glob_scan_max_depth=2', '"/proc/*/environ"="deny"', '"/proc/*/mem"="deny"');
+      // Codex isolates processes and mounts a fresh /proc over the profile, so
+      // host processes stay hidden. It refuses /proc denials from 0.180.0.
     } else if (this.#options.temporaryDirectory !== undefined) {
       filesystem.push('":root"="read"', '":workspace_roots"="write"');
     }

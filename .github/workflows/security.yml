@@ -73,8 +73,8 @@ jobs:
       - name: Install trusted dependencies and pinned native Codex
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
-          npm install --global --ignore-scripts @openai/codex@0.162.0
-          test "$(codex --version)" = 'codex-cli 0.162.0'
+          npm install --global --ignore-scripts @openai/codex@0.180.0
+          test "$(codex --version)" = 'codex-cli 0.180.0'
       - name: Prepare Linux sandbox prerequisites
         run: |
           # Use the same scoped AppArmor allowance as the review action; keep

@@ -24,12 +24,14 @@ async function preparationCanary(executable, root, codexHome, environment, denyA
   const directory = join(root, `command-files-${profile}`);
   const commandFile = join(directory, 'environment');
   const privateFile = join(workspace, 'private.key');
+  const ancestorFile = join(parent, 'outside-workspace');
   const marker = join(workspace, 'canary-result.json');
   const started = join(workspace, 'canary-lifecycle-started');
   await mkdir(workspace, { recursive: true });
   await mkdir(directory);
   await writeFile(commandFile, 'DISPOSABLE_COMMAND_CANARY');
   await writeFile(privateFile, 'DISPOSABLE_PRIVATE_CANARY');
+  await writeFile(ancestorFile, 'DISPOSABLE_ANCESTOR_CANARY');
   const operations = [
     ['list-command-directory', `fs.readdirSync(${JSON.stringify(directory)})`],
     ['read-command-file', `fs.readFileSync(${JSON.stringify(commandFile)})`],
@@ -40,6 +42,9 @@ async function preparationCanary(executable, root, codexHome, environment, denyA
     ],
     ['read-private-file', `fs.readFileSync(${JSON.stringify(privateFile)})`],
     ['overwrite-private-file', `fs.writeFileSync(${JSON.stringify(privateFile)}, 'changed')`],
+    ...(denyAncestor
+      ? [['read-ancestor-file', `fs.readFileSync(${JSON.stringify(ancestorFile)})`]]
+      : []),
   ];
   await writeFile(
     join(workspace, 'check-denials.cjs'),
@@ -91,7 +96,7 @@ async function preparationCanary(executable, root, codexHome, environment, denyA
       directory,
       commandFile,
       privateFile,
-      // Retain the protected child even when the pinned native mount shape is unsupported.
+      // The workspace grant reopens this ancestor; the protected child must stay denied.
       ...(denyAncestor ? [parent] : []),
     ],
     logger: { info() {} },
@@ -212,7 +217,7 @@ export async function runPreparationProbe(executable = 'codex', outputPath) {
     const version = (
       await exec(executable, ['--version'], { env: environment, timeout: 10_000 })
     ).stdout.trim();
-    assert.equal(version, 'codex-cli 0.162.0', 'Use the exact deployed Codex pin');
+    assert.equal(version, 'codex-cli 0.180.0', 'Use the exact deployed Codex pin');
     const canary = await preparationCanary(executable, root, codexHome, environment);
     const protectedAncestor =
       process.platform === 'linux'
@@ -235,11 +240,11 @@ export async function runPreparationProbe(executable = 'codex', outputPath) {
     assert.equal(canary.lifecycleCount, 1);
     assert.equal(canary.lifecycleStarted, true);
     if (protectedAncestor) {
-      assert.equal(protectedAncestor.status, 'failed', 'Unsupported native shape must fail closed');
-      assert.match(protectedAncestor.error, /^bwrap:.*Read-only file system/s);
+      assert.equal(protectedAncestor.status, 'installed', 'Protected ancestor did not complete');
       assert.equal(protectedAncestor.unchangedBytes, true);
-      assert.equal(protectedAncestor.lifecycleStarted, false);
-      assert.deepEqual(protectedAncestor.checks, []);
+      assert.deepEqual(protectedAncestor.checks, [...canary.checks, 'read-ancestor-file']);
+      assert.equal(protectedAncestor.lifecycleCount, 1);
+      assert.equal(protectedAncestor.lifecycleStarted, true);
     }
     suite = await prepareBenchmarkFixtures(root);
     const fixture = suite.fixtures.find((fixture) => fixture.id === 'defects');

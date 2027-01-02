@@ -171,8 +171,8 @@ async function validateProtocol(
     ...(signal ? { signal } : {}),
   };
   const version = await exec(executable, ['--version'], options);
-  if (version.stdout.trim() !== 'codex-cli 0.162.0')
-    throw new Error('Managed reviews require Codex 0.162.0');
+  if (version.stdout.trim() !== 'codex-cli 0.180.0')
+    throw new Error('Managed reviews require Codex 0.180.0');
   const directory = await mkdtemp(join(codexHome, 'protocol-'));
   try {
     await exec(

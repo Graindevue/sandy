@@ -2,7 +2,7 @@
 name: logic
 description: Reviews diffs for logic bugs, broken invariants, React correctness, and cross-file/cross-repo regressions.
 vendor: codex
-model: gpt-6.1-sol
+model: gpt-6.3-astra
 effort: xhigh
 completionSignal: "</findings>"
 ---

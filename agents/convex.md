@@ -2,7 +2,7 @@
 name: convex
 description: Reviews diffs in Convex-using codebases for installed-version query/mutation correctness, schema safety, auth at ownership layer, and performance.
 vendor: codex
-model: gpt-6.1-sol
+model: gpt-6.3-astra
 effort: xhigh
 completionSignal: "</findings>"
 defaultEnabled: auto

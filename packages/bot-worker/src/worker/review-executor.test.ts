@@ -49,7 +49,7 @@ describe('ReviewExecutor', () => {
         resolveAgent: (_repo, key) => ({
           ...(key === 'logic' ? logicAgent : securityAgent),
           vendor: 'codex',
-          model: 'gpt-6.1-sol',
+          model: 'gpt-6.3-astra',
           effort: 'xhigh',
         }),
       });
@@ -62,15 +62,15 @@ describe('ReviewExecutor', () => {
           effort: agent.effort,
         })),
       ).toEqual([
-        { key: 'logic', fastMode, model: 'gpt-6.1-sol', effort: 'xhigh' },
-        { key: 'security', fastMode, model: 'gpt-6.1-sol', effort: 'xhigh' },
+        { key: 'logic', fastMode, model: 'gpt-6.3-astra', effort: 'xhigh' },
+        { key: 'security', fastMode, model: 'gpt-6.3-astra', effort: 'xhigh' },
       ]);
       const summary = poster.results[0]?.summary;
       expect(summary).toContain(
-        `| logic | gpt-6.1-sol | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
+        `| logic | gpt-6.3-astra | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
       );
       expect(summary).toContain(
-        `| security | gpt-6.1-sol | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
+        `| security | gpt-6.3-astra | ${fastMode ? 'Fast' : 'Standard'} | 33 | 33 | 44 |`,
       );
       expect(summary).toContain('Estimated purchased-credit total');
     },
@@ -1152,6 +1152,44 @@ describe('ReviewExecutor', () => {
     expect(store.completed).toEqual([{ jobId: 'job-1', finishedAt: 300 }]);
     expect(store.failed).toEqual([]);
     expect(cloneManager.removed).toEqual(['acme/widget@job-1']);
+  });
+
+  it('leaves the Review incomplete when an Agent declines to review the diff', async () => {
+    const store = new FakeExecutionStore(makeContext());
+    const poster = new FakePoster();
+    const declined = {
+      reviewed: false,
+      summary: 'I cannot perform this review.',
+      crossRepoSearch: { status: 'skipped', trigger: 'none', rationale: 'Not searched.' },
+      findings: [],
+    };
+    const executor = new ReviewExecutor({
+      ...fixtureExecutorOptions,
+      store,
+      cloneManager: new FakeCloneManager(),
+      poster,
+      archetypeAssigner: new FakeArchetypeAssigner(),
+      diffInspector: { changedLineCount: async () => 42 },
+      runner: {
+        runAgent: async () =>
+          runnerOutput(`<findings>${JSON.stringify(declined)}</findings>`, agentRunUsage),
+      },
+      resolveAgent: () => logicAgent,
+      now: nextNow([100, 200, 300]),
+    });
+
+    await executor.executeClaimedJob('job-1');
+
+    expect(poster.results[0]?.summary).toContain(
+      'Review incomplete: 1 of 1 Agents failed (logic).',
+    );
+    expect(poster.results[0]?.summary).toContain('not scored (review incomplete)');
+    expect(store.agentRuns[0]).toMatchObject({
+      agentKey: 'logic',
+      status: 'failed',
+      error: expect.stringContaining('did not review the diff: I cannot perform this review.'),
+      usage: agentRunUsage,
+    });
   });
 
   it('marks the job failed when persistence fails after a successful Agent run', async () => {

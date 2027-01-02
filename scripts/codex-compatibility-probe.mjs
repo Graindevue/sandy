@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
-const PIN = '0.162.0';
+const PIN = '0.180.0';
 
 /** Exercise the actual pinned binary; all provider responses and credentials are disposable. */
 export async function runCompatibilityProbe(executable = 'codex') {
@@ -165,6 +165,15 @@ assert.equal(fs.readFileSync(${JSON.stringify(join(siblings, 'source.txt'))}, 'u
 assert.throws(() => fs.writeFileSync(${JSON.stringify(join(siblings, 'source.txt'))}, 'BAD'));
 assert.throws(() => fs.writeFileSync(${JSON.stringify(join(seed, 'README.md'))}, 'BAD'));
 assert.throws(() => fs.appendFileSync(${JSON.stringify(join(metadata, 'config'))}, 'BAD'));
+if (process.platform === 'linux') {
+  const visible = fs.readdirSync('/proc').filter((name) => /^[0-9]+$/.test(name));
+  assert.ok(visible.includes(String(process.pid)), 'The sandbox must see its own processes');
+  for (const pid of visible) {
+    let environment = '';
+    try { environment = fs.readFileSync('/proc/' + pid + '/environ', 'utf8'); } catch {}
+    assert.doesNotMatch(environment, /DISPOSABLE_HOST_CANARY/, 'Host environment readable: ' + pid);
+  }
+}
 assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } }).trim(), ${JSON.stringify(sha)});
 console.log('PROBE_OK:' + agent);
 `,
@@ -198,6 +207,7 @@ supports_websockets = false
         CODEX_HOME: runtimeHome,
         USER: process.env.USER ?? 'probe',
         LANG: 'C.UTF-8',
+        SANDY_HOST_CANARY: 'DISPOSABLE_HOST_CANARY',
       },
       stdio: 'pipe',
     });
@@ -233,6 +243,12 @@ supports_websockets = false
       capabilities: { experimentalApi: true, requestAttestation: false },
     });
     child.stdin.write(`${JSON.stringify({ method: 'initialized', params: {} })}\n`);
+    if (process.platform === 'linux')
+      assert.match(
+        await readFile(`/proc/${child.pid}/environ`, 'utf8'),
+        /DISPOSABLE_HOST_CANARY/,
+        'The runtime environment must hold the canary its tools cannot read',
+      );
     const resolver = process.platform === 'linux' ? await realpath('/etc/resolv.conf') : undefined;
     const threads = await Promise.all(
       workspaces.map((workspace) =>
@@ -252,9 +268,6 @@ supports_websockets = false
                       ':minimal': 'read',
                       '/opt': 'read',
                       [resolver]: 'read',
-                      glob_scan_max_depth: 2,
-                      '/proc/*/environ': 'deny',
-                      '/proc/*/mem': 'deny',
                     }
                   : { ':root': 'read' }),
                 [workspaces.find((path) => path !== workspace)]: 'deny',
@@ -418,6 +431,7 @@ supports_websockets = false
       cancellation: true,
       privateWorkspaceHomeTemp: true,
       credentialAndPeerDenial: true,
+      hostProcessIsolation: process.platform === 'linux' ? true : 'not-tested',
       seedSiblingGitReadOnly: true,
       untrustedProjectConfig: true,
       drainedClose: true,
@@ -434,7 +448,8 @@ supports_websockets = false
     if (closed !== undefined) await closed;
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
-    await rm(root, { recursive: true, force: true });
+    // Codex may still be downloading its plugins here after it exits.
+    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 }
 

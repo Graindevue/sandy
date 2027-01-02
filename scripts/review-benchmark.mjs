@@ -75,8 +75,8 @@ async function liveBenchmark(options) {
     throw new Error('Benchmark exceeds the 72-Agent-run bound');
   const executable = options.codex ?? 'codex';
   const version = (await exec(executable, ['--version'], { timeout: 10_000 })).stdout.trim();
-  if (version !== 'codex-cli 0.162.0')
-    throw new Error('Live benchmarks require the exact deployed Codex 0.162.0');
+  if (version !== 'codex-cli 0.180.0')
+    throw new Error('Live benchmarks require the exact deployed Codex 0.180.0');
   const [
     { CloneManager },
     { CodexAppServerRunner },

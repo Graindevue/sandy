@@ -8,7 +8,9 @@ and Synthesizer as a PR Review. It posts nothing, and saves the result locally.
 ## Requirements
 
 - Node 24 and pnpm 10, to build Sandy.
-- The Codex CLI on `PATH`, or its path in `SANDY_CODEX_EXECUTABLE`.
+- The Codex CLI on `PATH`, or its path in `SANDY_CODEX_EXECUTABLE`. The default
+  models need Codex 0.178.0 or later; an older version fails with
+  `model_not_found` unless `--model` names a model it supports.
 - A ChatGPT plan that includes Codex, or an OpenAI API key.
 - A checkout whose `origin` remote names the GitHub Repo. Otherwise, pass
   `--repo owner/name`.
@@ -77,7 +79,7 @@ interrupted Review is not saved.
 | Exit | Status |
 |------|--------|
 | 0 | `completed`, or `no_changes` when there are no commits to review |
-| 1 | `incomplete` (a reviewer failed, so the Review is unscored), `declined` (over the changed-line limit), or `failed`; an unexpected error prints only a `sandy:` message on stderr |
+| 1 | `incomplete` (a reviewer failed or reported that it did not review the diff, so the Review is unscored), `declined` (over the changed-line limit), or `failed`; an unexpected error prints only a `sandy:` message on stderr |
 | 2 | Invalid input or setup, such as a missing login |
 | 130, 143 | Interrupted by SIGINT or SIGTERM |
 
@@ -118,13 +120,16 @@ The CLI chooses Product configuration in this order:
 
 1. `--config <path>` or `SANDY_CONFIG_PATH`.
 2. The Sandy checkout's `.config/bot.yaml`, when it lists the Repo.
-3. The GitHub Action's defaults: `logic`, `security`, and conditional `convex`
-   reviewers on `gpt-6.1-sol` at `xhigh` effort.
+3. The GitHub Action's defaults: `logic` and conditional `convex` reviewers on
+   `gpt-6.3-astra`, and `security` on `gpt-6.2-sol`, all at `xhigh` effort.
 
-`--model` replaces every reviewer's model. In a multi-repo Product, sibling
-Repos are cloned into `~/.sandy/cli/repos`, or `$SANDY_CLI_HOME/repos`, from
-origin's host with your Git credentials. They are read at their default
-branches.
+`--model` replaces every reviewer's model, `security` included. With
+`--model gpt-6.3-astra`, that reviewer can decline the task. The Review is then
+`incomplete` if it reports so and returns no findings.
+
+In a multi-repo Product, sibling Repos are cloned into `~/.sandy/cli/repos`, or
+`$SANDY_CLI_HOME/repos`, from origin's host with your Git credentials. They are
+read at their default branches.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|

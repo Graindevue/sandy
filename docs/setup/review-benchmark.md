@@ -16,7 +16,7 @@ bash scripts/setup-review-benchmark.sh
 ```
 
 L'assistant vérifie l'environnement privé, ouvre la page GitHub, puis lance
-Codex **0.162.0** avec un dossier temporaire et un stockage de credentials en
+Codex **0.180.0** avec un dossier temporaire et un stockage de credentials en
 fichier. Connecte-toi dans le navigateur au compte ChatGPT qui dispose de
 Codex. Il s'agit d'une nouvelle session réservée aux tests CI ; elle peut
 appartenir au même compte que tes autres sessions.
